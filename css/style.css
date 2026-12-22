@@ -20,6 +20,9 @@ body {
     align-items: center;
     overflow: hidden;
     padding: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
 }
 
 /* Main Game Container (16:9 Responsive) */
@@ -311,4 +314,51 @@ body {
 .lvl-meta {
     font-size: 0.75rem;
     color: #b8aba0;
+}
+
+/* Mobile Touch Controls */
+#touch-controls {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 6;
+}
+
+#touch-controls.hidden {
+    display: none;
+}
+
+.touch-left-group {
+    display: flex;
+    gap: 12px;
+}
+
+#touch-controls button {
+    pointer-events: auto;
+    min-width: 54px;
+    min-height: 54px;
+    padding: 0 16px;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #f5ece4;
+    background: rgba(28, 22, 18, 0.78);
+    border: 2px solid #8c6239;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: none;
+}
+
+#touch-jump {
+    border-radius: 28px !important;
+    padding: 0 22px !important;
+    border-color: #ff9a2e !important;
+}
+
+#touch-controls button:active {
+    background: rgba(255, 154, 46, 0.35);
 }

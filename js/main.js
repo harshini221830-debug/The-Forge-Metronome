@@ -253,6 +253,8 @@ function handleStartGame() {
     isStarted = true;
     titleScreen.classList.add('hidden');
     if (metronomeHud) metronomeHud.classList.remove('hidden');
+    const touchControls = document.getElementById('touch-controls');
+    if (touchControls) touchControls.classList.remove('hidden');
     if (typeof loadLevel === 'function') loadLevel(0);
     if (typeof resetPlayer === 'function') resetPlayer({ x: 145, y: 390 });
     if (typeof resetRhythmStats === 'function') resetRhythmStats();

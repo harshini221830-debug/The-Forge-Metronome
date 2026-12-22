@@ -129,6 +129,30 @@ window.addEventListener('keyup', (e) => {
     }
 });
 
+// Touch Controls Binding (prevents stuck buttons and page scrolling)
+function bindTouchButton(id, keyName, isJump = false) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+
+    const press = (e) => {
+        e.preventDefault();
+        keys[keyName] = true;
+    };
+    const release = (e) => {
+        e.preventDefault();
+        keys[keyName] = false;
+        if (isJump) jumpConsumed = false;
+    };
+
+    btn.addEventListener('touchstart', press, { passive: false });
+    btn.addEventListener('touchend', release, { passive: false });
+    btn.addEventListener('touchcancel', release, { passive: false });
+}
+
+bindTouchButton('touch-left', 'left');
+bindTouchButton('touch-right', 'right');
+bindTouchButton('touch-jump', 'jump', true);
+
 /**
  * Updates player horizontal movement, gravity, jumping, drop-through, and boundaries.
  * @param {number} canvasWidth - Logical width of the canvas (960)
