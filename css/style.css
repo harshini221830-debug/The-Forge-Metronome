@@ -231,6 +231,8 @@ body {
 #pause-screen,
 #level-complete-screen,
 #level-select-screen,
+#settings-screen,
+#credits-screen,
 #game-over-screen {
     position: absolute;
     inset: 0;
@@ -246,6 +248,8 @@ body {
 #pause-screen.hidden,
 #level-complete-screen.hidden,
 #level-select-screen.hidden,
+#settings-screen.hidden,
+#credits-screen.hidden,
 #game-over-screen.hidden {
     display: none;
 }
@@ -256,6 +260,10 @@ body {
 #complete-levels-btn,
 #open-levels-btn,
 #close-levels-btn,
+#open-settings-btn,
+#close-settings-btn,
+#open-credits-btn,
+#close-credits-btn,
 #restart-btn {
     margin-top: 8px;
     padding: 12px 32px;

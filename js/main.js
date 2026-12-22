@@ -279,6 +279,27 @@ function init() {
     startBtn.addEventListener('click', handleStartGame);
     const restartBtn = document.getElementById('restart-btn');
     if (restartBtn) restartBtn.addEventListener('click', handleRestartGame);
+
+    const openSettingsBtn = document.getElementById('open-settings-btn');
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const settingsScreen = document.getElementById('settings-screen');
+    if (openSettingsBtn && settingsScreen) {
+        openSettingsBtn.addEventListener('click', () => { settingsScreen.classList.remove('hidden'); openSettingsBtn.blur(); });
+    }
+    if (closeSettingsBtn && settingsScreen) {
+        closeSettingsBtn.addEventListener('click', () => { settingsScreen.classList.add('hidden'); closeSettingsBtn.blur(); });
+    }
+
+    const openCreditsBtn = document.getElementById('open-credits-btn');
+    const closeCreditsBtn = document.getElementById('close-credits-btn');
+    const creditsScreen = document.getElementById('credits-screen');
+    if (openCreditsBtn && creditsScreen) {
+        openCreditsBtn.addEventListener('click', () => { creditsScreen.classList.remove('hidden'); openCreditsBtn.blur(); });
+    }
+    if (closeCreditsBtn && creditsScreen) {
+        closeCreditsBtn.addEventListener('click', () => { creditsScreen.classList.add('hidden'); closeCreditsBtn.blur(); });
+    }
+
     requestAnimationFrame(animate);
 }
 
