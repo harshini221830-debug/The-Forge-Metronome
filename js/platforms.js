@@ -27,6 +27,15 @@ function updatePlatforms(time) {
         }
         p.dx = p.x - prevX;
         p.dy = p.y - prevY;
+
+        if (p.blinkCycleMs) {
+            const phase = time % p.blinkCycleMs;
+            p.isVisible = phase < (p.visibleMs || p.blinkCycleMs * 0.6);
+            p.isWarning = p.isVisible && phase > (p.visibleMs || p.blinkCycleMs * 0.6) - 450;
+        } else {
+            p.isVisible = true;
+            p.isWarning = false;
+        }
     });
 }
 
@@ -36,12 +45,14 @@ function updatePlatforms(time) {
  */
 function drawPlatforms(ctx) {
     platforms.forEach((p) => {
+        if (p.isVisible === false) return;
+
         // Platform body (dark iron)
-        ctx.fillStyle = '#2a2421';
+        ctx.fillStyle = p.isWarning ? '#4a2c1d' : '#2a2421';
         ctx.fillRect(p.x, p.y, p.w, p.h);
 
         // Top metallic highlight
-        ctx.fillStyle = '#5c4f47';
+        ctx.fillStyle = p.isWarning ? '#ff9a2e' : '#5c4f47';
         ctx.fillRect(p.x, p.y, p.w, 3);
 
         // Bottom shadow edge
@@ -71,6 +82,7 @@ function resolvePlatformCollisions(player, prevY) {
 
     for (let i = 0; i < platforms.length; i++) {
         const p = platforms[i];
+        if (p.isVisible === false) continue;
         if (player.dropThroughY === p.y) continue; // Skip platform being dropped through
 
         const withinX = playerRight > p.x && playerLeft < p.x + p.w;

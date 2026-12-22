@@ -221,6 +221,7 @@ function drawFoundryEnvironment(time) {
     drawFurnace(700, 240, 160, 266, time);
     updateAndDrawSmoke();
     drawPlatforms(ctx);
+    if (typeof drawMechanics === 'function') drawMechanics(ctx, time);
     if (typeof drawTargets === 'function') drawTargets(ctx, time);
     drawExitPortal(ctx, time);
     drawMetronome(ctx);
@@ -239,6 +240,7 @@ function animate(time) {
         updateMetronome(time);
         updateRhythmFeedback();
         updateHazards(player);
+        if (typeof updateMechanics === 'function') updateMechanics(player, time);
         if (typeof updateTargets === 'function') updateTargets(player);
         if (typeof checkExitPortal === 'function') checkExitPortal(player);
     }

@@ -157,6 +157,9 @@ function loadLevel(index) {
     if (typeof loadTargets === 'function') {
         loadTargets(level.targets || [], level.targetConfig || {});
     }
+    if (typeof loadMechanics === 'function') {
+        loadMechanics(level);
+    }
     if (typeof gameState !== 'undefined') {
         gameState.level = level.id;
         gameState.levelName = level.name;
