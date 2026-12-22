@@ -11,8 +11,16 @@
         <!-- HTML5 Canvas for rendering the game -->
         <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-        <!-- Metronome HUD Controls (shown after Start Game) -->
-        <div id="metronome-hud" class="hidden" aria-label="Metronome Controls">
+        <!-- Metronome & Game HUD Controls (shown after Start Game) -->
+        <div id="metronome-hud" class="hidden" aria-label="Game HUD">
+            <span id="level-display">LVL 1: The Iron Foundry</span>
+            <div id="lives-hearts" aria-label="Player Lives">
+                <span class="heart active">&#10084;</span>
+                <span class="heart active">&#10084;</span>
+                <span class="heart active">&#10084;</span>
+            </div>
+            <span id="score-value">SCORE: 0</span>
+            <span id="items-value">ITEMS: 0</span>
             <div class="hud-group">
                 <button id="metro-start-btn" type="button">Start</button>
                 <button id="metro-pause-btn" type="button">Pause</button>
@@ -26,8 +34,17 @@
             <span id="beat-value">BEAT 0</span>
             <span id="rhythm-result">-</span>
             <span id="rhythm-accuracy">100%</span>
-            <span id="lives-value">LIVES: 3</span>
+            <button id="game-pause-btn" type="button">Pause Game</button>
         </div>
+
+        <!-- Pause Overlay -->
+        <section id="pause-screen" class="hidden" aria-label="Pause Screen">
+            <div class="title-content">
+                <h2 class="game-title">PAUSED</h2>
+                <p class="game-description">The foundry awaits your next move.</p>
+                <button id="resume-btn" type="button">RESUME</button>
+            </div>
+        </section>
 
         <!-- Game Over Overlay -->
         <section id="game-over-screen" class="hidden" aria-label="Game Over Screen">
@@ -56,6 +73,7 @@
     <script src="js/metronome.js"></script>
     <script src="js/rhythm.js"></script>
     <script src="js/hazards.js"></script>
+    <script src="js/hud.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

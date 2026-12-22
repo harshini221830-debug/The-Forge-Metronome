@@ -230,7 +230,7 @@ function drawFoundryEnvironment(time) {
 }
 
 function animate(time) {
-    if (isStarted) {
+    if (isStarted && (typeof gameState === 'undefined' || !gameState.isPaused)) {
         updatePlayer(WIDTH);
         updateMetronome(time);
         updateRhythmFeedback();
@@ -247,6 +247,7 @@ function handleStartGame() {
     if (metronomeHud) metronomeHud.classList.remove('hidden');
     if (typeof resetPlayer === 'function') resetPlayer({ x: 175, y: 390 });
     if (typeof resetRhythmStats === 'function') resetRhythmStats();
+    if (typeof resetHUD === 'function') resetHUD();
     startBtn.blur();
 }
 
@@ -255,6 +256,7 @@ function handleRestartGame() {
     if (gameOverEl) gameOverEl.classList.add('hidden');
     if (typeof resetPlayer === 'function') resetPlayer({ x: 175, y: 390 });
     if (typeof resetRhythmStats === 'function') resetRhythmStats();
+    if (typeof resetHUD === 'function') resetHUD();
     const restartBtn = document.getElementById('restart-btn');
     if (restartBtn) restartBtn.blur();
 }

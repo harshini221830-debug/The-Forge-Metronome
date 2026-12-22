@@ -195,7 +195,37 @@ body {
     color: #ff6b6b;
 }
 
-/* Game Over Overlay */
+#level-display,
+#score-value,
+#items-value {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e6dfd8;
+}
+
+#lives-hearts {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.heart {
+    font-size: 1rem;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.heart.active {
+    color: #ff4d4d;
+    text-shadow: 0 0 8px rgba(255, 77, 77, 0.7);
+}
+
+.heart.lost {
+    color: #4a3d36;
+    opacity: 0.45;
+}
+
+/* Pause & Game Over Overlays */
+#pause-screen,
 #game-over-screen {
     position: absolute;
     inset: 0;
@@ -208,10 +238,12 @@ body {
     padding: 24px;
 }
 
+#pause-screen.hidden,
 #game-over-screen.hidden {
     display: none;
 }
 
+#resume-btn,
 #restart-btn {
     margin-top: 8px;
     padding: 12px 32px;

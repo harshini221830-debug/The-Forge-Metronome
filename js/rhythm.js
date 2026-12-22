@@ -62,10 +62,12 @@ function evaluateJumpTiming(playerObj) {
         result = 'PERFECT';
         color = '#ffe082';
         rhythmStats.perfect += 1;
+        if (typeof addScore === 'function') addScore(100);
     } else if (distToBeat <= RHYTHM_CONFIG.GOOD_WINDOW_MS) {
         result = 'GOOD';
         color = '#ff9a2e';
         rhythmStats.good += 1;
+        if (typeof addScore === 'function') addScore(50);
     } else {
         rhythmStats.miss += 1;
     }

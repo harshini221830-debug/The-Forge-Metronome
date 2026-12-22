@@ -29,6 +29,9 @@ function updateLivesHUD() {
     if (livesValueEl) {
         livesValueEl.textContent = `LIVES: ${player.lives}`;
     }
+    if (typeof updateHUD === 'function') {
+        updateHUD();
+    }
 }
 
 function resetPlayer(spawnPos = { x: 175, y: 390 }) {
