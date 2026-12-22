@@ -85,6 +85,9 @@ function updatePlayer(canvasWidth) {
         player.vy = player.jumpStrength;
         player.isGrounded = false;
         jumpConsumed = true;
+        if (typeof evaluateJumpTiming === 'function') {
+            evaluateJumpTiming(player);
+        }
     }
 
     // Apply gravity

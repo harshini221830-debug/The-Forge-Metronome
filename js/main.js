@@ -223,6 +223,7 @@ function drawFoundryEnvironment(time) {
     drawPlatforms(ctx);
     drawMetronome(ctx);
     drawPlayer(ctx, time);
+    drawRhythmFeedback(ctx);
     drawMoltenSlag(time);
     updateAndDrawEmbers(time);
 }
@@ -231,6 +232,7 @@ function animate(time) {
     if (isStarted) {
         updatePlayer(WIDTH);
         updateMetronome(time);
+        updateRhythmFeedback();
     }
     drawFoundryEnvironment(time);
     requestAnimationFrame(animate);
@@ -241,6 +243,7 @@ function handleStartGame() {
     isStarted = true;
     titleScreen.classList.add('hidden');
     if (metronomeHud) metronomeHud.classList.remove('hidden');
+    if (typeof resetRhythmStats === 'function') resetRhythmStats();
     startBtn.blur();
 }
 
