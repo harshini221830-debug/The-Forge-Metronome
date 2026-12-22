@@ -1,6 +1,6 @@
 /* =========================================
-   The Forge Metronome - Phase 4 Player
-   Character Design, Idle Animation & Physics
+   The Forge Metronome - Phase 5 Player
+   Character Design, Controls & Physics
    ========================================= */
 
 const GROUND_Y = 506; // Ground level above the molten slag
@@ -15,20 +15,28 @@ const player = {
     speed: 4.5,
     gravity: 0.55,
     jumpStrength: -11.5,
-    isGrounded: false
+    isGrounded: false,
+    dropThroughY: null // Tracks platform Y being dropped through
 };
 
 // Track pressed keys for smooth movement
 const keys = {
     left: false,
     right: false,
-    jump: false
+    jump: false,
+    down: false
 };
+
+let jumpConsumed = false; // Prevents accidental repeated jumps while holding key
 
 window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-    if (e.code === 'Space') {
+    if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        keys.down = true;
+    }
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
         e.preventDefault();
         keys.jump = true;
     }
@@ -37,11 +45,15 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-    if (e.code === 'Space') keys.jump = false;
+    if (e.code === 'ArrowDown') keys.down = false;
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+        keys.jump = false;
+        jumpConsumed = false;
+    }
 });
 
 /**
- * Updates player horizontal movement, gravity, jumping, and boundaries.
+ * Updates player horizontal movement, gravity, jumping, drop-through, and boundaries.
  * @param {number} canvasWidth - Logical width of the canvas (960)
  */
 function updatePlayer(canvasWidth) {
@@ -61,23 +73,42 @@ function updatePlayer(canvasWidth) {
     if (player.x < halfW) player.x = halfW;
     if (player.x > canvasWidth - halfW) player.x = canvasWidth - halfW;
 
-    // Jump (only when grounded)
-    if (keys.jump && player.isGrounded) {
-        player.vy = player.jumpStrength;
+    // Drop through current platform when pressing ArrowDown (not on ground)
+    if (keys.down && player.isGrounded && player.y < GROUND_Y) {
+        player.dropThroughY = player.y;
+        player.y += 2;
         player.isGrounded = false;
     }
 
+    // Jump (only when grounded and key wasn't held from previous jump)
+    if (keys.jump && player.isGrounded && !jumpConsumed) {
+        player.vy = player.jumpStrength;
+        player.isGrounded = false;
+        jumpConsumed = true;
+    }
+
     // Apply gravity
+    const prevY = player.y;
     player.vy += player.gravity;
     player.y += player.vy;
+    player.isGrounded = false;
+
+    // Clear drop-through once player has fallen past that platform
+    if (player.dropThroughY !== null && player.y > player.dropThroughY + 20) {
+        player.dropThroughY = null;
+    }
+
+    // Platform collision detection (from above)
+    if (typeof resolvePlatformCollisions === 'function') {
+        resolvePlatformCollisions(player, prevY);
+    }
 
     // Ground detection
     if (player.y >= GROUND_Y) {
         player.y = GROUND_Y;
         player.vy = 0;
         player.isGrounded = true;
-    } else {
-        player.isGrounded = false;
+        player.dropThroughY = null;
     }
 }
 

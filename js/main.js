@@ -15,21 +15,14 @@ const HEIGHT = canvas.height; // 540
 // Track whether the user has clicked Start Game
 let isStarted = false;
 
-// 2. Particle & Platform Data
+// Particle Data
 const EMBER_COUNT = 40;
 const embers = Array.from({ length: EMBER_COUNT }, () => createEmber(true));
 
 const SMOKE_COUNT = 12;
 const smokeWisps = Array.from({ length: SMOKE_COUNT }, () => createSmokeWisp(true));
 
-// Stationary visual-only platforms at different heights
-const platforms = [
-    { x: 90,  y: 390, w: 170, h: 18 },
-    { x: 380, y: 330, w: 200, h: 18 },
-    { x: 690, y: 380, w: 180, h: 18 },
-    { x: 220, y: 245, w: 140, h: 16 },
-    { x: 580, y: 230, w: 150, h: 16 }
-];
+// Stationary visual-only platforms moved to js/platforms.js
 
 function createEmber(randomY = false) {
     return {
@@ -159,30 +152,7 @@ function drawFurnace(x, y, w, h, time) {
     }
 }
 
-// 5. Stationary Metal Platforms (Visual Only)
-function drawPlatforms() {
-    platforms.forEach((p) => {
-        // Platform body (dark iron)
-        ctx.fillStyle = '#2a2421';
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-
-        // Top metallic highlight
-        ctx.fillStyle = '#5c4f47';
-        ctx.fillRect(p.x, p.y, p.w, 3);
-
-        // Bottom shadow edge
-        ctx.fillStyle = '#14100e';
-        ctx.fillRect(p.x, p.y + p.h - 3, p.w, 3);
-
-        // Decorative rivets
-        ctx.fillStyle = '#7a6558';
-        for (let rx = p.x + 12; rx < p.x + p.w - 8; rx += 28) {
-            ctx.beginPath();
-            ctx.arc(rx, p.y + p.h / 2, 2, 0, Math.PI * 2);
-            ctx.fill();
-        }
-    });
-}
+// 5. Platforms are rendered via js/platforms.js
 
 // 6. Molten Slag Pool at the Bottom
 function drawMoltenSlag(time) {
@@ -250,22 +220,10 @@ function drawFoundryEnvironment(time) {
     drawFurnace(110, 260, 150, 246, time);
     drawFurnace(700, 240, 160, 266, time);
     updateAndDrawSmoke();
-    drawPlatforms();
+    drawPlatforms(ctx);
     drawPlayer(ctx, time);
     drawMoltenSlag(time);
     updateAndDrawEmbers(time);
-
-    // Phase 1/2 placeholder text after Start Game is clicked
-    if (isStarted) {
-        ctx.fillStyle = '#e6dfd8';
-        ctx.font = 'bold 24px Segoe UI, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('THE FORGE METRONOME', WIDTH / 2, HEIGHT / 2 - 12);
-
-        ctx.fillStyle = '#ff8c2b';
-        ctx.font = '16px Segoe UI, sans-serif';
-        ctx.fillText('Phase 2 Foundry Environment Ready — Gameplay coming in future phases.', WIDTH / 2, HEIGHT / 2 + 20);
-    }
 }
 
 function animate(time) {
@@ -280,6 +238,7 @@ function animate(time) {
 function handleStartGame() {
     isStarted = true;
     titleScreen.classList.add('hidden');
+    startBtn.blur();
 }
 
 // 10. Initialize
