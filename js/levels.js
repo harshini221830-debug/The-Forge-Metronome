@@ -209,6 +209,7 @@ function checkExitPortal(playerObj) {
 
     if (dist < radius + 12) {
         isLevelComplete = true;
+        if (typeof playSFX === 'function') playSFX('complete');
         markLevelCompleted(level.id);
         renderLevelSelect();
 

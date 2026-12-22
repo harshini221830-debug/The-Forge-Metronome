@@ -93,6 +93,7 @@ function updateMetronome(time) {
         metronome.elapsedMs -= beatIntervalMs;
         metronome.beatCount += 1;
         metronome.beatFlash = 1.0;
+        if (typeof playSFX === 'function') playSFX('beat');
         updateMetronomeHUD();
     }
 }

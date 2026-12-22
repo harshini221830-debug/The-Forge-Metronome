@@ -251,6 +251,7 @@ function animate(time) {
 // 9. Handle Start Game & Restart button clicks
 function handleStartGame() {
     isStarted = true;
+    if (typeof startForgeAmbience === 'function') startForgeAmbience();
     titleScreen.classList.add('hidden');
     if (metronomeHud) metronomeHud.classList.remove('hidden');
     const touchControls = document.getElementById('touch-controls');

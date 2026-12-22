@@ -75,6 +75,7 @@ function damagePlayer(spawnPos = { x: 175, y: 390 }) {
 
     player.lives = Math.max(0, player.lives - 1);
     updateLivesHUD();
+    if (typeof playSFX === 'function') playSFX('damage');
 
     if (player.lives <= 0) {
         player.isGameOver = true;
@@ -196,6 +197,7 @@ function updatePlayer(canvasWidth) {
             player.vy = dir === 'down' ? player.jumpStrength : -player.jumpStrength;
             player.isGrounded = false;
             jumpConsumed = true;
+            if (typeof playSFX === 'function') playSFX('jump');
             if (typeof evaluateJumpTiming === 'function') {
                 evaluateJumpTiming(player);
             }
@@ -244,6 +246,7 @@ function updatePlayer(canvasWidth) {
             player.vx = dir === 'left' ? -player.jumpStrength : player.jumpStrength;
             player.isGrounded = false;
             jumpConsumed = true;
+            if (typeof playSFX === 'function') playSFX('jump');
             if (typeof evaluateJumpTiming === 'function') {
                 evaluateJumpTiming(player);
             }
