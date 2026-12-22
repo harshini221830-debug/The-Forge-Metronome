@@ -182,10 +182,45 @@ body {
 }
 
 #bpm-value,
-#beat-value {
+#beat-value,
+#lives-value {
     font-size: 0.82rem;
     font-weight: 700;
     color: #ff9a2e;
     min-width: 60px;
     text-align: center;
+}
+
+#lives-value {
+    color: #ff6b6b;
+}
+
+/* Game Over Overlay */
+#game-over-screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(13, 11, 10, 0.88);
+    z-index: 10;
+    text-align: center;
+    padding: 24px;
+}
+
+#game-over-screen.hidden {
+    display: none;
+}
+
+#restart-btn {
+    margin-top: 8px;
+    padding: 12px 32px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #120e0c;
+    background: linear-gradient(180deg, #ff9a2e 0%, #e05a00 100%);
+    border: 2px solid #ffb866;
+    border-radius: 4px;
+    cursor: pointer;
 }

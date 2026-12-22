@@ -96,6 +96,8 @@ function updateHazards(playerObj) {
         hazardFlash = Math.max(0, hazardFlash - 0.05);
     }
 
+    if (playerObj.invincibleTimer > 0 || playerObj.isGameOver) return;
+
     // Only collide when player is at floor level (can jump over!)
     if (playerObj.y < 502) return;
 
@@ -105,13 +107,10 @@ function updateHazards(playerObj) {
     for (let i = 0; i < slagZones.length; i++) {
         const z = slagZones[i];
         if (playerRight > z.x && playerLeft < z.x + z.w) {
-            // Reset player safely to starting platform with warning flash
             hazardFlash = 1.0;
-            playerObj.x = PLAYER_SPAWN.x;
-            playerObj.y = PLAYER_SPAWN.y;
-            playerObj.vx = 0;
-            playerObj.vy = 0;
-            playerObj.isGrounded = false;
+            if (typeof damagePlayer === 'function') {
+                damagePlayer(PLAYER_SPAWN);
+            }
             return;
         }
     }

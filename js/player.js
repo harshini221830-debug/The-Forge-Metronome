@@ -16,8 +16,56 @@ const player = {
     gravity: 0.55,
     jumpStrength: -11.5,
     isGrounded: false,
-    dropThroughY: null // Tracks platform Y being dropped through
+    dropThroughY: null, // Tracks platform Y being dropped through
+    maxLives: 3,
+    lives: 3,
+    invincibleTimer: 0,
+    isGameOver: false
 };
+
+const livesValueEl = document.getElementById('lives-value');
+
+function updateLivesHUD() {
+    if (livesValueEl) {
+        livesValueEl.textContent = `LIVES: ${player.lives}`;
+    }
+}
+
+function resetPlayer(spawnPos = { x: 175, y: 390 }) {
+    player.x = spawnPos.x;
+    player.y = spawnPos.y;
+    player.vx = 0;
+    player.vy = 0;
+    player.isGrounded = false;
+    player.dropThroughY = null;
+    player.lives = player.maxLives;
+    player.invincibleTimer = 0;
+    player.isGameOver = false;
+    updateLivesHUD();
+}
+
+function damagePlayer(spawnPos = { x: 175, y: 390 }) {
+    if (player.invincibleTimer > 0 || player.isGameOver) return;
+
+    player.lives = Math.max(0, player.lives - 1);
+    updateLivesHUD();
+
+    if (player.lives <= 0) {
+        player.isGameOver = true;
+        const gameOverEl = document.getElementById('game-over-screen');
+        if (gameOverEl) gameOverEl.classList.remove('hidden');
+        return;
+    }
+
+    // Temporary invincibility and safe respawn without resetting metronome
+    player.invincibleTimer = 90;
+    player.x = spawnPos.x;
+    player.y = spawnPos.y;
+    player.vx = 0;
+    player.vy = 0;
+    player.isGrounded = false;
+    player.dropThroughY = null;
+}
 
 // Track pressed keys for smooth movement
 const keys = {
@@ -57,6 +105,12 @@ window.addEventListener('keyup', (e) => {
  * @param {number} canvasWidth - Logical width of the canvas (960)
  */
 function updatePlayer(canvasWidth) {
+    if (player.isGameOver) return;
+
+    if (player.invincibleTimer > 0) {
+        player.invincibleTimer -= 1;
+    }
+
     // Horizontal movement
     if (keys.left && !keys.right) {
         player.vx = -player.speed;
@@ -128,6 +182,11 @@ function drawPlayer(ctx, time) {
     const baseY = player.y;
 
     ctx.save();
+
+    // Blink during temporary invincibility after taking damage
+    if (player.invincibleTimer > 0 && Math.floor(player.invincibleTimer / 6) % 2 === 0) {
+        ctx.globalAlpha = 0.35;
+    }
 
     // Subtle ground shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';

@@ -240,18 +240,30 @@ function animate(time) {
     requestAnimationFrame(animate);
 }
 
-// 9. Handle Start Game button click (Preserved from Phase 1)
+// 9. Handle Start Game & Restart button clicks
 function handleStartGame() {
     isStarted = true;
     titleScreen.classList.add('hidden');
     if (metronomeHud) metronomeHud.classList.remove('hidden');
+    if (typeof resetPlayer === 'function') resetPlayer({ x: 175, y: 390 });
     if (typeof resetRhythmStats === 'function') resetRhythmStats();
     startBtn.blur();
+}
+
+function handleRestartGame() {
+    const gameOverEl = document.getElementById('game-over-screen');
+    if (gameOverEl) gameOverEl.classList.add('hidden');
+    if (typeof resetPlayer === 'function') resetPlayer({ x: 175, y: 390 });
+    if (typeof resetRhythmStats === 'function') resetRhythmStats();
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) restartBtn.blur();
 }
 
 // 10. Initialize
 function init() {
     startBtn.addEventListener('click', handleStartGame);
+    const restartBtn = document.getElementById('restart-btn');
+    if (restartBtn) restartBtn.addEventListener('click', handleRestartGame);
     requestAnimationFrame(animate);
 }
 
