@@ -154,6 +154,9 @@ function loadLevel(index) {
         PLAYER_SPAWN.x = level.spawn.x;
         PLAYER_SPAWN.y = level.spawn.y;
     }
+    if (typeof loadTargets === 'function') {
+        loadTargets(level.targets || [], level.targetConfig || {});
+    }
     if (typeof gameState !== 'undefined') {
         gameState.level = level.id;
         gameState.levelName = level.name;
@@ -193,6 +196,7 @@ function drawExitPortal(ctx, time) {
 
 function checkExitPortal(playerObj) {
     if (isLevelComplete || playerObj.isGameOver) return;
+    if (typeof areAllTargetsActive === 'function' && !areAllTargetsActive()) return;
     const level = LEVELS[currentLevelIndex];
     if (!level || !level.exitPortal) return;
 
