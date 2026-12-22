@@ -51,7 +51,20 @@
             <div class="title-content">
                 <h2 class="game-title">LEVEL COMPLETED!</h2>
                 <p id="complete-level-name" class="game-description">Level 1: The First Foundry</p>
-                <button id="next-level-btn" type="button">NEXT LEVEL</button>
+                <div class="hud-group">
+                    <button id="replay-level-btn" type="button">REPLAY</button>
+                    <button id="next-level-btn" type="button">NEXT LEVEL</button>
+                    <button id="complete-levels-btn" type="button">LEVELS</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Level Selection Overlay -->
+        <section id="level-select-screen" class="hidden" aria-label="Level Selection Screen">
+            <div class="title-content">
+                <h2 class="game-title">SELECT LEVEL</h2>
+                <div id="level-list"></div>
+                <button id="close-levels-btn" type="button">BACK</button>
             </div>
         </section>
 
@@ -72,7 +85,10 @@
                 <p class="game-description">
                     Step into the heart of the ironworks. Time your every move to the relentless beat of the foundry.
                 </p>
-                <button id="start-btn" type="button">START GAME</button>
+                <div class="hud-group">
+                    <button id="start-btn" type="button">START GAME</button>
+                    <button id="open-levels-btn" type="button">LEVELS</button>
+                </div>
             </div>
         </section>
     </main>

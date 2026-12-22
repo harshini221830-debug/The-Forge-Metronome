@@ -227,6 +227,7 @@ body {
 /* Pause & Game Over Overlays */
 #pause-screen,
 #level-complete-screen,
+#level-select-screen,
 #game-over-screen {
     position: absolute;
     inset: 0;
@@ -241,12 +242,17 @@ body {
 
 #pause-screen.hidden,
 #level-complete-screen.hidden,
+#level-select-screen.hidden,
 #game-over-screen.hidden {
     display: none;
 }
 
 #resume-btn,
 #next-level-btn,
+#replay-level-btn,
+#complete-levels-btn,
+#open-levels-btn,
+#close-levels-btn,
 #restart-btn {
     margin-top: 8px;
     padding: 12px 32px;
@@ -258,4 +264,51 @@ body {
     border: 2px solid #ffb866;
     border-radius: 4px;
     cursor: pointer;
+}
+
+/* Level Selection Grid */
+#level-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 440px;
+}
+
+.level-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: #241d19;
+    border: 2px solid #5c4330;
+    border-radius: 5px;
+    color: #f5ece4;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.level-card.unlocked:hover {
+    border-color: #ff9a2e;
+    background: #2e241f;
+}
+
+.level-card.completed {
+    border-color: #ffe082;
+}
+
+.level-card.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.lvl-num {
+    font-weight: 800;
+    color: #ff9a2e;
+}
+
+.lvl-meta {
+    font-size: 0.75rem;
+    color: #b8aba0;
 }
