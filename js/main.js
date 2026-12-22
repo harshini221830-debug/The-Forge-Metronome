@@ -251,6 +251,7 @@ function drawFoundryEnvironment(time) {
     drawFurnace(700, 240, 160, 266, time);
     updateAndDrawSmoke();
     drawPlatforms();
+    drawPlayer(ctx, time);
     drawMoltenSlag(time);
     updateAndDrawEmbers(time);
 
