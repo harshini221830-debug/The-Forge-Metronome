@@ -232,6 +232,7 @@ function drawFoundryEnvironment(time) {
 
 function animate(time) {
     if (isStarted && (typeof gameState === 'undefined' || !gameState.isPaused) && (typeof isLevelComplete === 'undefined' || !isLevelComplete)) {
+        if (typeof updatePlatforms === 'function') updatePlatforms(time);
         updatePlayer(WIDTH);
         updateMetronome(time);
         updateRhythmFeedback();

@@ -13,6 +13,24 @@ const platforms = [
 ];
 
 /**
+ * Updates moving platforms smoothly using sine-wave oscillation.
+ * @param {number} time - Timestamp from requestAnimationFrame
+ */
+function updatePlatforms(time) {
+    platforms.forEach((p) => {
+        const prevX = p.x;
+        const prevY = p.y;
+        if (p.moveAxis === 'x') {
+            p.x = p.originX + Math.sin(time * p.speed) * p.range;
+        } else if (p.moveAxis === 'y') {
+            p.y = p.originY + Math.sin(time * p.speed) * p.range;
+        }
+        p.dx = p.x - prevX;
+        p.dy = p.y - prevY;
+    });
+}
+
+/**
  * Draws all stationary metal platforms with dark iron textures and rivets.
  * @param {CanvasRenderingContext2D} ctx
  */
@@ -62,6 +80,9 @@ function resolvePlatformCollisions(player, prevY) {
             player.y = p.y;
             player.vy = 0;
             player.isGrounded = true;
+            // Carry player with moving platform
+            if (p.dx) player.x += p.dx;
+            if (p.dy) player.y += p.dy;
             return;
         }
     }

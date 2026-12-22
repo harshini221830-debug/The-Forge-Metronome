@@ -24,7 +24,25 @@ const LEVELS = [
         ],
         exitPortal: { x: 655, y: 196, radius: 24 }
     },
-    { id: 2, name: 'The Shifting Furnace', difficulty: 'Medium', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null },
+    {
+        id: 2,
+        name: 'The Shifting Furnace',
+        difficulty: 'Medium',
+        spawn: { x: 110, y: 400 },
+        platforms: [
+            { x: 50,  y: 400, w: 130, h: 18 },
+            { x: 240, y: 360, w: 130, h: 18, moveAxis: 'x', range: 65, speed: 0.002 },
+            { x: 480, y: 290, w: 120, h: 18, moveAxis: 'y', range: 55, speed: 0.0022 },
+            { x: 650, y: 230, w: 120, h: 16, moveAxis: 'x', range: 45, speed: 0.0025 },
+            { x: 810, y: 200, w: 110, h: 16 }
+        ],
+        slagZones: [
+            { x: 195, w: 160 },
+            { x: 410, w: 160 },
+            { x: 630, w: 150 }
+        ],
+        exitPortal: { x: 865, y: 166, radius: 24 }
+    },
     { id: 3, name: 'The Molten Bridge', difficulty: 'Medium', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null },
     { id: 4, name: 'The Gravity Chamber', difficulty: 'Hard', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null },
     { id: 5, name: 'The Final Forge', difficulty: 'Expert', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null }
@@ -126,7 +144,7 @@ function loadLevel(index) {
 
     if (typeof platforms !== 'undefined') {
         platforms.length = 0;
-        level.platforms.forEach((p) => platforms.push({ ...p }));
+        level.platforms.forEach((p) => platforms.push({ ...p, originX: p.x, originY: p.y, dx: 0, dy: 0 }));
     }
     if (typeof slagZones !== 'undefined') {
         slagZones.length = 0;
@@ -224,9 +242,17 @@ if (replayLevelBtn) {
 
 if (nextLevelBtn) {
     nextLevelBtn.addEventListener('click', () => {
-        renderLevelSelect();
-        if (levelCompleteScreen) levelCompleteScreen.classList.add('hidden');
-        if (levelSelectScreen) levelSelectScreen.classList.remove('hidden');
+        const nextIdx = currentLevelIndex + 1;
+        if (nextIdx < LEVELS.length && LEVELS[nextIdx].platforms.length > 0 && LEVELS[nextIdx].id <= progress.unlockedLevel) {
+            loadLevel(nextIdx);
+            if (typeof resetPlayer === 'function') resetPlayer(LEVELS[nextIdx].spawn);
+            if (typeof resetRhythmStats === 'function') resetRhythmStats();
+            if (typeof resetHUD === 'function') resetHUD();
+        } else {
+            renderLevelSelect();
+            if (levelCompleteScreen) levelCompleteScreen.classList.add('hidden');
+            if (levelSelectScreen) levelSelectScreen.classList.remove('hidden');
+        }
         nextLevelBtn.blur();
     });
 }
