@@ -224,6 +224,7 @@ function drawFoundryEnvironment(time) {
     drawExitPortal(ctx, time);
     drawMetronome(ctx);
     drawPlayer(ctx, time);
+    if (typeof drawGravityIndicator === 'function') drawGravityIndicator(ctx);
     drawRhythmFeedback(ctx);
     drawMoltenSlag(time);
     drawHazards(ctx, time);

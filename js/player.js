@@ -4,6 +4,10 @@
    ========================================= */
 
 const GROUND_Y = 506; // Ground level above the molten slag
+const CEILING_Y = 52;
+const LEFT_WALL_X = 24;
+const RIGHT_WALL_X = 936;
+const GRAVITY_DIRS = ['down', 'left', 'up', 'right'];
 
 const player = {
     x: 175,
@@ -20,7 +24,9 @@ const player = {
     maxLives: 3,
     lives: 3,
     invincibleTimer: 0,
-    isGameOver: false
+    isGameOver: false,
+    gravityDir: 'down',
+    gravityTransition: 0
 };
 
 const livesValueEl = document.getElementById('lives-value');
@@ -34,6 +40,21 @@ function updateLivesHUD() {
     }
 }
 
+function setGravityDirection(dir) {
+    if (!GRAVITY_DIRS.includes(dir) || player.gravityDir === dir) return;
+    player.gravityDir = dir;
+    player.vx = 0;
+    player.vy = 0;
+    player.isGrounded = false;
+    player.dropThroughY = null;
+    player.gravityTransition = 1.0;
+}
+
+function rotateGravity() {
+    const idx = GRAVITY_DIRS.indexOf(player.gravityDir);
+    setGravityDirection(GRAVITY_DIRS[(idx + 1) % GRAVITY_DIRS.length]);
+}
+
 function resetPlayer(spawnPos = { x: 175, y: 390 }) {
     player.x = spawnPos.x;
     player.y = spawnPos.y;
@@ -44,6 +65,8 @@ function resetPlayer(spawnPos = { x: 175, y: 390 }) {
     player.lives = player.maxLives;
     player.invincibleTimer = 0;
     player.isGameOver = false;
+    player.gravityDir = 'down';
+    player.gravityTransition = 0;
     updateLivesHUD();
 }
 
@@ -91,6 +114,9 @@ window.addEventListener('keydown', (e) => {
         e.preventDefault();
         keys.jump = true;
     }
+    if (e.code === 'KeyG') {
+        rotateGravity();
+    }
 });
 
 window.addEventListener('keyup', (e) => {
@@ -113,63 +139,141 @@ function updatePlayer(canvasWidth) {
     if (player.invincibleTimer > 0) {
         player.invincibleTimer -= 1;
     }
+    if (player.gravityTransition > 0) {
+        player.gravityTransition = Math.max(0, player.gravityTransition - 0.05);
+    }
 
-    // Horizontal movement
-    if (keys.left && !keys.right) {
-        player.vx = -player.speed;
-    } else if (keys.right && !keys.left) {
-        player.vx = player.speed;
+    const dir = player.gravityDir;
+
+    if (dir === 'down' || dir === 'up') {
+        // Horizontal movement
+        if (keys.left && !keys.right) {
+            player.vx = -player.speed;
+        } else if (keys.right && !keys.left) {
+            player.vx = player.speed;
+        } else {
+            player.vx = 0;
+        }
+
+        player.x += player.vx;
+        const halfW = player.width / 2;
+        if (player.x < halfW) player.x = halfW;
+        if (player.x > canvasWidth - halfW) player.x = canvasWidth - halfW;
+
+        // Drop through current platform when pressing ArrowDown (down gravity)
+        if (dir === 'down' && keys.down && player.isGrounded && player.y < GROUND_Y) {
+            player.dropThroughY = player.y;
+            player.y += 2;
+            player.isGrounded = false;
+        }
+
+        // Jump
+        if (keys.jump && player.isGrounded && !jumpConsumed) {
+            player.vy = dir === 'down' ? player.jumpStrength : -player.jumpStrength;
+            player.isGrounded = false;
+            jumpConsumed = true;
+            if (typeof evaluateJumpTiming === 'function') {
+                evaluateJumpTiming(player);
+            }
+        }
+
+        // Apply gravity
+        const prevY = player.y;
+        player.vy += dir === 'down' ? player.gravity : -player.gravity;
+        player.y += player.vy;
+        player.isGrounded = false;
+
+        if (player.dropThroughY !== null && player.y > player.dropThroughY + 20) {
+            player.dropThroughY = null;
+        }
+
+        if (dir === 'down' && typeof resolvePlatformCollisions === 'function') {
+            resolvePlatformCollisions(player, prevY);
+        }
+
+        if (dir === 'down' && player.y >= GROUND_Y) {
+            player.y = GROUND_Y;
+            player.vy = 0;
+            player.isGrounded = true;
+            player.dropThroughY = null;
+        } else if (dir === 'up' && player.y - player.height <= CEILING_Y) {
+            player.y = CEILING_Y + player.height;
+            player.vy = 0;
+            player.isGrounded = true;
+        }
     } else {
-        player.vx = 0;
-    }
+        // Left or Right wall gravity: move vertically with Left/Right or Down
+        if (keys.left && !keys.right) {
+            player.vy = -player.speed;
+        } else if (keys.right || keys.down) {
+            player.vy = player.speed;
+        } else {
+            player.vy = 0;
+        }
 
-    player.x += player.vx;
+        player.y += player.vy;
+        if (player.y < CEILING_Y + player.height) player.y = CEILING_Y + player.height;
+        if (player.y > GROUND_Y) player.y = GROUND_Y;
 
-    // Keep player within left and right canvas boundaries
-    const halfW = player.width / 2;
-    if (player.x < halfW) player.x = halfW;
-    if (player.x > canvasWidth - halfW) player.x = canvasWidth - halfW;
+        // Jump away from wall
+        if (keys.jump && player.isGrounded && !jumpConsumed) {
+            player.vx = dir === 'left' ? -player.jumpStrength : player.jumpStrength;
+            player.isGrounded = false;
+            jumpConsumed = true;
+            if (typeof evaluateJumpTiming === 'function') {
+                evaluateJumpTiming(player);
+            }
+        }
 
-    // Drop through current platform when pressing ArrowDown (not on ground)
-    if (keys.down && player.isGrounded && player.y < GROUND_Y) {
-        player.dropThroughY = player.y;
-        player.y += 2;
+        player.vx += dir === 'left' ? -player.gravity : player.gravity;
+        player.x += player.vx;
         player.isGrounded = false;
-    }
 
-    // Jump (only when grounded and key wasn't held from previous jump)
-    if (keys.jump && player.isGrounded && !jumpConsumed) {
-        player.vy = player.jumpStrength;
-        player.isGrounded = false;
-        jumpConsumed = true;
-        if (typeof evaluateJumpTiming === 'function') {
-            evaluateJumpTiming(player);
+        const halfW = player.width / 2;
+        if (dir === 'left' && player.x - halfW <= LEFT_WALL_X) {
+            player.x = LEFT_WALL_X + halfW;
+            player.vx = 0;
+            player.isGrounded = true;
+        } else if (dir === 'right' && player.x + halfW >= RIGHT_WALL_X) {
+            player.x = RIGHT_WALL_X - halfW;
+            player.vx = 0;
+            player.isGrounded = true;
         }
     }
+}
 
-    // Apply gravity
-    const prevY = player.y;
-    player.vy += player.gravity;
-    player.y += player.vy;
-    player.isGrounded = false;
+/**
+ * Draws the gravity direction indicator in the top-left corner of the canvas.
+ */
+function drawGravityIndicator(ctx) {
+    const cx = 42;
+    const cy = 84;
+    const angleMap = { down: 0, left: Math.PI / 2, up: Math.PI, right: -Math.PI / 2 };
+    const angle = angleMap[player.gravityDir] || 0;
 
-    // Clear drop-through once player has fallen past that platform
-    if (player.dropThroughY !== null && player.y > player.dropThroughY + 20) {
-        player.dropThroughY = null;
-    }
+    ctx.save();
+    ctx.translate(cx, cy);
 
-    // Platform collision detection (from above)
-    if (typeof resolvePlatformCollisions === 'function') {
-        resolvePlatformCollisions(player, prevY);
-    }
+    // Outer bronze ring
+    ctx.fillStyle = 'rgba(20, 16, 14, 0.85)';
+    ctx.strokeStyle = player.gravityTransition > 0 ? '#ffe082' : '#8c6239';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
 
-    // Ground detection
-    if (player.y >= GROUND_Y) {
-        player.y = GROUND_Y;
-        player.vy = 0;
-        player.isGrounded = true;
-        player.dropThroughY = null;
-    }
+    // Directional arrow
+    ctx.rotate(angle);
+    ctx.fillStyle = '#ff9a2e';
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.lineTo(-6, -4);
+    ctx.lineTo(6, -4);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
 }
 
 /**
