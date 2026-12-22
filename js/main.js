@@ -1,6 +1,6 @@
 /* =========================================
-   The Forge Metronome - Phase 1 Main Script
-   Project Foundation & Title Screen Setup
+   The Forge Metronome - Phase 2 Main Script
+   Foundry Environment & Atmospheric Effects
    ========================================= */
 
 // 1. Get references to DOM elements
@@ -9,49 +9,279 @@ const ctx = canvas.getContext('2d');
 const titleScreen = document.getElementById('title-screen');
 const startBtn = document.getElementById('start-btn');
 
-// 2. Draw a simple industrial foundry backdrop on the canvas
-function drawFoundryBackdrop() {
-    const width = canvas.width;
-    const height = canvas.height;
+const WIDTH = canvas.width;   // 960
+const HEIGHT = canvas.height; // 540
 
-    // Dark iron background gradient
-    const bgGradient = ctx.createLinearGradient(0, 0, 0, height);
-    bgGradient.addColorStop(0, '#181412');
-    bgGradient.addColorStop(1, '#0d0b0a');
-    ctx.fillStyle = bgGradient;
-    ctx.fillRect(0, 0, width, height);
+// Track whether the user has clicked Start Game
+let isStarted = false;
 
-    // Subtle ember glow at the bottom of the forge
-    const emberGlow = ctx.createRadialGradient(
-        width / 2, height, 20,
-        width / 2, height, width * 0.6
+// 2. Particle & Platform Data
+const EMBER_COUNT = 40;
+const embers = Array.from({ length: EMBER_COUNT }, () => createEmber(true));
+
+const SMOKE_COUNT = 12;
+const smokeWisps = Array.from({ length: SMOKE_COUNT }, () => createSmokeWisp(true));
+
+// Stationary visual-only platforms at different heights
+const platforms = [
+    { x: 90,  y: 390, w: 170, h: 18 },
+    { x: 380, y: 330, w: 200, h: 18 },
+    { x: 690, y: 380, w: 180, h: 18 },
+    { x: 220, y: 245, w: 140, h: 16 },
+    { x: 580, y: 230, w: 150, h: 16 }
+];
+
+function createEmber(randomY = false) {
+    return {
+        x: Math.random() * WIDTH,
+        y: randomY ? Math.random() * HEIGHT : HEIGHT - 15 - Math.random() * 25,
+        radius: 1.2 + Math.random() * 2.2,
+        speedY: 0.4 + Math.random() * 0.9,
+        swayAmp: 0.3 + Math.random() * 0.7,
+        swayFreq: 0.002 + Math.random() * 0.003,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.4 + Math.random() * 0.6
+    };
+}
+
+function createSmokeWisp(randomY = false) {
+    return {
+        x: 120 + Math.random() * (WIDTH - 240),
+        y: randomY ? Math.random() * HEIGHT : HEIGHT - 40,
+        radius: 18 + Math.random() * 28,
+        speedY: 0.25 + Math.random() * 0.35,
+        alpha: 0.04 + Math.random() * 0.06
+    };
+}
+
+// 3. Background & Structural Layers
+function drawBackgroundLayer() {
+    // Deep charcoal foundry backdrop
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    bgGrad.addColorStop(0, '#110d0b');
+    bgGrad.addColorStop(0.6, '#1a1411');
+    bgGrad.addColorStop(1, '#24150e');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Distant iron wall panels
+    ctx.fillStyle = '#161210';
+    for (let x = 0; x < WIDTH; x += 120) {
+        ctx.fillRect(x + 4, 0, 112, HEIGHT - 40);
+    }
+
+    // Distant vertical support beams
+    ctx.fillStyle = '#1e1916';
+    const pillarPositions = [60, 290, 520, 760, 900];
+    pillarPositions.forEach((px) => {
+        ctx.fillRect(px, 0, 26, HEIGHT);
+        ctx.fillStyle = '#2b231e';
+        ctx.fillRect(px + 4, 0, 4, HEIGHT);
+        ctx.fillStyle = '#1e1916';
+    });
+
+    // Overhead horizontal iron truss beam
+    ctx.fillStyle = '#221c18';
+    ctx.fillRect(0, 42, WIDTH, 22);
+    ctx.fillStyle = '#332923';
+    ctx.fillRect(0, 42, WIDTH, 3);
+}
+
+function drawIndustrialPipes() {
+    // Horizontal bronze/iron pipes near ceiling
+    ctx.fillStyle = '#3b2b20';
+    ctx.fillRect(0, 82, WIDTH, 12);
+    ctx.fillStyle = '#5c412e';
+    ctx.fillRect(0, 84, WIDTH, 3);
+
+    // Pipe joints / flanges
+    ctx.fillStyle = '#4a3628';
+    for (let x = 80; x < WIDTH; x += 160) {
+        ctx.fillRect(x, 78, 12, 20);
+    }
+
+    // Vertical pipes on left and right edges
+    ctx.fillStyle = '#2e241e';
+    ctx.fillRect(24, 0, 16, HEIGHT);
+    ctx.fillRect(WIDTH - 40, 0, 16, HEIGHT);
+    ctx.fillStyle = '#4a382d';
+    ctx.fillRect(27, 0, 4, HEIGHT);
+    ctx.fillRect(WIDTH - 37, 0, 4, HEIGHT);
+}
+
+// 4. Large Industrial Furnaces
+function drawFurnace(x, y, w, h, time) {
+    // Main furnace body
+    ctx.fillStyle = '#211b18';
+    ctx.fillRect(x, y, w, h);
+
+    // Metallic border & rivets
+    ctx.strokeStyle = '#3d312a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, w, h);
+
+    // Chimney / exhaust stack
+    ctx.fillStyle = '#1b1613';
+    ctx.fillRect(x + w * 0.25, 0, w * 0.5, y);
+
+    // Furnace arched opening
+    const openW = w * 0.54;
+    const openH = h * 0.45;
+    const openX = x + (w - openW) / 2;
+    const openY = y + h - openH - 14;
+
+    // Pulsing heat glow around opening
+    const pulse = 0.85 + Math.sin(time * 0.004 + x) * 0.15;
+    const glow = ctx.createRadialGradient(
+        openX + openW / 2, openY + openH / 2, 10,
+        openX + openW / 2, openY + openH / 2, openW * 1.3
     );
-    emberGlow.addColorStop(0, 'rgba(255, 94, 0, 0.18)');
-    emberGlow.addColorStop(1, 'rgba(255, 94, 0, 0)');
-    ctx.fillStyle = emberGlow;
-    ctx.fillRect(0, 0, width, height);
+    glow.addColorStop(0, `rgba(255, 120, 20, ${0.45 * pulse})`);
+    glow.addColorStop(1, 'rgba(255, 80, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(openX - 60, openY - 60, openW + 120, openH + 120);
+
+    // Inner glowing fire core
+    const fireGrad = ctx.createLinearGradient(0, openY, 0, openY + openH);
+    fireGrad.addColorStop(0, '#ff5500');
+    fireGrad.addColorStop(0.5, '#ff9922');
+    fireGrad.addColorStop(1, '#ffe082');
+    ctx.fillStyle = fireGrad;
+    ctx.beginPath();
+    ctx.roundRect(openX, openY, openW, openH, [24, 24, 4, 4]);
+    ctx.fill();
+
+    // Iron grate bars across the furnace mouth
+    ctx.fillStyle = '#1a1412';
+    for (let i = 1; i < 4; i++) {
+        const barX = openX + (openW / 4) * i - 2;
+        ctx.fillRect(barX, openY, 4, openH);
+    }
 }
 
-// 3. Handle Start Game button click (Phase 1 placeholder)
+// 5. Stationary Metal Platforms (Visual Only)
+function drawPlatforms() {
+    platforms.forEach((p) => {
+        // Platform body (dark iron)
+        ctx.fillStyle = '#2a2421';
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+
+        // Top metallic highlight
+        ctx.fillStyle = '#5c4f47';
+        ctx.fillRect(p.x, p.y, p.w, 3);
+
+        // Bottom shadow edge
+        ctx.fillStyle = '#14100e';
+        ctx.fillRect(p.x, p.y + p.h - 3, p.w, 3);
+
+        // Decorative rivets
+        ctx.fillStyle = '#7a6558';
+        for (let rx = p.x + 12; rx < p.x + p.w - 8; rx += 28) {
+            ctx.beginPath();
+            ctx.arc(rx, p.y + p.h / 2, 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    });
+}
+
+// 6. Molten Slag Pool at the Bottom
+function drawMoltenSlag(time) {
+    const slagTop = HEIGHT - 34;
+
+    // Ambient upward glow from molten slag
+    const slagGlow = ctx.createLinearGradient(0, slagTop - 70, 0, slagTop);
+    slagGlow.addColorStop(0, 'rgba(255, 90, 0, 0)');
+    slagGlow.addColorStop(1, 'rgba(255, 90, 0, 0.28)');
+    ctx.fillStyle = slagGlow;
+    ctx.fillRect(0, slagTop - 70, WIDTH, 70);
+
+    // Animated wavy molten surface
+    const slagGrad = ctx.createLinearGradient(0, slagTop, 0, HEIGHT);
+    slagGrad.addColorStop(0, '#ffae33');
+    slagGrad.addColorStop(0.35, '#ff5500');
+    slagGrad.addColorStop(1, '#991b00');
+
+    ctx.fillStyle = slagGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, HEIGHT);
+    for (let x = 0; x <= WIDTH; x += 20) {
+        const wave = Math.sin(x * 0.025 + time * 0.003) * 3;
+        ctx.lineTo(x, slagTop + wave);
+    }
+    ctx.lineTo(WIDTH, HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// 7. Atmospheric Effects (Smoke & Embers)
+function updateAndDrawSmoke() {
+    smokeWisps.forEach((s) => {
+        s.y -= s.speedY;
+        if (s.y + s.radius < 0) {
+            Object.assign(s, createSmokeWisp(false));
+        }
+        ctx.fillStyle = `rgba(180, 150, 130, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+function updateAndDrawEmbers(time) {
+    embers.forEach((e) => {
+        e.y -= e.speedY;
+        e.x += Math.sin(time * e.swayFreq + e.phase) * e.swayAmp;
+
+        if (e.y < -10) {
+            Object.assign(e, createEmber(false));
+        }
+
+        ctx.fillStyle = `rgba(255, 145, 40, ${e.alpha})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+// 8. Main Render & Animation Loop
+function drawFoundryEnvironment(time) {
+    drawBackgroundLayer();
+    drawIndustrialPipes();
+    drawFurnace(110, 260, 150, 246, time);
+    drawFurnace(700, 240, 160, 266, time);
+    updateAndDrawSmoke();
+    drawPlatforms();
+    drawMoltenSlag(time);
+    updateAndDrawEmbers(time);
+
+    // Phase 1/2 placeholder text after Start Game is clicked
+    if (isStarted) {
+        ctx.fillStyle = '#e6dfd8';
+        ctx.font = 'bold 24px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('THE FORGE METRONOME', WIDTH / 2, HEIGHT / 2 - 12);
+
+        ctx.fillStyle = '#ff8c2b';
+        ctx.font = '16px Segoe UI, sans-serif';
+        ctx.fillText('Phase 2 Foundry Environment Ready — Gameplay coming in future phases.', WIDTH / 2, HEIGHT / 2 + 20);
+    }
+}
+
+function animate(time) {
+    drawFoundryEnvironment(time);
+    requestAnimationFrame(animate);
+}
+
+// 9. Handle Start Game button click (Preserved from Phase 1)
 function handleStartGame() {
+    isStarted = true;
     titleScreen.classList.add('hidden');
-    drawFoundryBackdrop();
-
-    // Display a simple Phase 1 placeholder message on the canvas
-    ctx.fillStyle = '#e6dfd8';
-    ctx.font = 'bold 24px Segoe UI, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('THE FORGE METRONOME', canvas.width / 2, canvas.height / 2 - 12);
-
-    ctx.fillStyle = '#ff8c2b';
-    ctx.font = '16px Segoe UI, sans-serif';
-    ctx.fillText('Phase 1 Foundation Ready — Gameplay coming in future phases.', canvas.width / 2, canvas.height / 2 + 20);
 }
 
-// 4. Initialize Phase 1
+// 10. Initialize
 function init() {
-    drawFoundryBackdrop();
     startBtn.addEventListener('click', handleStartGame);
+    requestAnimationFrame(animate);
 }
 
 init();
