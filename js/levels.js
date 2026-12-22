@@ -43,9 +43,81 @@ const LEVELS = [
         ],
         exitPortal: { x: 865, y: 166, radius: 24 }
     },
-    { id: 3, name: 'The Molten Bridge', difficulty: 'Medium', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null },
-    { id: 4, name: 'The Gravity Chamber', difficulty: 'Hard', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null },
-    { id: 5, name: 'The Final Forge', difficulty: 'Expert', spawn: { x: 145, y: 390 }, platforms: [], slagZones: [], exitPortal: null }
+    {
+        id: 3,
+        name: 'The Molten Bridge',
+        difficulty: 'Medium',
+        spawn: { x: 95, y: 400 },
+        platforms: [
+            { x: 40,  y: 400, w: 120, h: 18 },
+            { x: 210, y: 360, w: 120, h: 16, blinkCycleMs: 2600, visibleMs: 1700 },
+            { x: 390, y: 320, w: 120, h: 16, blinkCycleMs: 2600, visibleMs: 1700 },
+            { x: 570, y: 280, w: 120, h: 16 },
+            { x: 750, y: 240, w: 140, h: 16 }
+        ],
+        slagZones: [
+            { x: 180, w: 200 },
+            { x: 400, w: 220 }
+        ],
+        switches: [
+            { x: 630, y: 256, targetGateId: 'gate3' }
+        ],
+        gates: [
+            { id: 'gate3', x: 740, y: 150, w: 16, h: 90, isOpen: false }
+        ],
+        exitPortal: { x: 840, y: 206, radius: 24 }
+    },
+    {
+        id: 4,
+        name: 'The Gravity Chamber',
+        difficulty: 'Hard',
+        spawn: { x: 100, y: 400 },
+        platforms: [
+            { x: 40,  y: 400, w: 130, h: 18 },
+            { x: 240, y: 330, w: 140, h: 18 },
+            { x: 460, y: 260, w: 140, h: 18 },
+            { x: 680, y: 200, w: 160, h: 18 }
+        ],
+        slagZones: [
+            { x: 200, w: 180 },
+            { x: 440, w: 180 }
+        ],
+        targets: [
+            { id: 1, x: 310, y: 295, order: 1 },
+            { id: 2, x: 530, y: 225, order: 2 }
+        ],
+        targetConfig: { requireSequence: true },
+        exitPortal: { x: 780, y: 166, radius: 24 }
+    },
+    {
+        id: 5,
+        name: 'The Final Forge',
+        difficulty: 'Expert',
+        spawn: { x: 95, y: 400 },
+        platforms: [
+            { x: 40,  y: 400, w: 120, h: 18 },
+            { x: 220, y: 350, w: 120, h: 18, moveAxis: 'x', range: 50, speed: 0.0024 },
+            { x: 430, y: 290, w: 130, h: 18, moveAxis: 'y', range: 45, speed: 0.0024 },
+            { x: 630, y: 240, w: 130, h: 16 },
+            { x: 800, y: 200, w: 120, h: 16 }
+        ],
+        slagZones: [
+            { x: 180, w: 180 },
+            { x: 400, w: 200 },
+            { x: 640, w: 160 }
+        ],
+        obstacles: [
+            { x: 680, y: 170, w: 22, h: 48, moveAxis: 'y', range: 35, speed: 0.003 }
+        ],
+        gates: [
+            { id: 'gate5', x: 785, y: 110, w: 16, h: 90, beatToggle: true }
+        ],
+        targets: [
+            { id: 1, x: 280, y: 315, order: 1 },
+            { id: 2, x: 695, y: 205, order: 2 }
+        ],
+        exitPortal: { x: 865, y: 166, radius: 24 }
+    }
 ];
 
 let currentLevelIndex = 0;
@@ -214,7 +286,9 @@ function checkExitPortal(playerObj) {
         renderLevelSelect();
 
         if (completeLevelNameEl) {
-            completeLevelNameEl.textContent = `Level ${level.id}: ${level.name} (${level.difficulty}) — Completed!`;
+            completeLevelNameEl.textContent = level.id === 5
+                ? 'VICTORY! You mastered all 5 levels of The Forge Metronome!'
+                : `Level ${level.id}: ${level.name} (${level.difficulty}) — Completed!`;
         }
         if (levelCompleteScreen) {
             levelCompleteScreen.classList.remove('hidden');
