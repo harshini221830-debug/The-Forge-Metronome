@@ -225,6 +225,7 @@ function drawFoundryEnvironment(time) {
     drawPlayer(ctx, time);
     drawRhythmFeedback(ctx);
     drawMoltenSlag(time);
+    drawHazards(ctx, time);
     updateAndDrawEmbers(time);
 }
 
@@ -233,6 +234,7 @@ function animate(time) {
         updatePlayer(WIDTH);
         updateMetronome(time);
         updateRhythmFeedback();
+        updateHazards(player);
     }
     drawFoundryEnvironment(time);
     requestAnimationFrame(animate);
