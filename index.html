@@ -11,6 +11,21 @@
         <!-- HTML5 Canvas for rendering the game -->
         <canvas id="gameCanvas" width="960" height="540"></canvas>
 
+        <!-- Metronome HUD Controls (shown after Start Game) -->
+        <div id="metronome-hud" class="hidden" aria-label="Metronome Controls">
+            <div class="hud-group">
+                <button id="metro-start-btn" type="button">Start</button>
+                <button id="metro-pause-btn" type="button">Pause</button>
+                <button id="metro-reset-btn" type="button">Reset</button>
+            </div>
+            <div class="hud-group">
+                <button id="bpm-down-btn" type="button">-</button>
+                <span id="bpm-value">60 BPM</span>
+                <button id="bpm-up-btn" type="button">+</button>
+            </div>
+            <span id="beat-value">BEAT 0</span>
+        </div>
+
         <!-- Title Screen Overlay -->
         <section id="title-screen" aria-label="Game Title Screen">
             <div class="title-content">
@@ -26,6 +41,7 @@
 
     <script src="js/platforms.js"></script>
     <script src="js/player.js"></script>
+    <script src="js/metronome.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>

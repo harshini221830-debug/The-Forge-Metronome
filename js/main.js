@@ -221,6 +221,7 @@ function drawFoundryEnvironment(time) {
     drawFurnace(700, 240, 160, 266, time);
     updateAndDrawSmoke();
     drawPlatforms(ctx);
+    drawMetronome(ctx);
     drawPlayer(ctx, time);
     drawMoltenSlag(time);
     updateAndDrawEmbers(time);
@@ -229,6 +230,7 @@ function drawFoundryEnvironment(time) {
 function animate(time) {
     if (isStarted) {
         updatePlayer(WIDTH);
+        updateMetronome(time);
     }
     drawFoundryEnvironment(time);
     requestAnimationFrame(animate);
@@ -238,6 +240,7 @@ function animate(time) {
 function handleStartGame() {
     isStarted = true;
     titleScreen.classList.add('hidden');
+    if (metronomeHud) metronomeHud.classList.remove('hidden');
     startBtn.blur();
 }
 

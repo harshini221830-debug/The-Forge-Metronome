@@ -135,3 +135,57 @@ body {
         font-size: 0.9rem;
     }
 }
+
+/* Metronome HUD */
+#metronome-hud {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px;
+    background: rgba(20, 16, 14, 0.88);
+    border: 2px solid #5c4330;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    z-index: 5;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+#metronome-hud.hidden {
+    display: none;
+}
+
+.hud-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#metronome-hud button {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #f5ece4;
+    background: #3a2d24;
+    border: 1px solid #8c6239;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+#metronome-hud button:hover {
+    background: #574132;
+}
+
+#bpm-value,
+#beat-value {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ff9a2e;
+    min-width: 60px;
+    text-align: center;
+}
