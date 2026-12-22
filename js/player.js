@@ -1,15 +1,85 @@
 /* =========================================
-   The Forge Metronome - Phase 3 Player
-   Industrial Adventurer Character & Idle Animation
+   The Forge Metronome - Phase 4 Player
+   Character Design, Idle Animation & Physics
    ========================================= */
 
+const GROUND_Y = 506; // Ground level above the molten slag
+
 const player = {
-    // Positioned on the left starting platform (x: 90, y: 390, w: 170)
     x: 175,
-    y: 390, // Feet resting at platform top
+    y: 390,
     width: 32,
-    height: 52
+    height: 52,
+    vx: 0,
+    vy: 0,
+    speed: 4.5,
+    gravity: 0.55,
+    jumpStrength: -11.5,
+    isGrounded: false
 };
+
+// Track pressed keys for smooth movement
+const keys = {
+    left: false,
+    right: false,
+    jump: false
+};
+
+window.addEventListener('keydown', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    if (e.code === 'Space') {
+        e.preventDefault();
+        keys.jump = true;
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    if (e.code === 'Space') keys.jump = false;
+});
+
+/**
+ * Updates player horizontal movement, gravity, jumping, and boundaries.
+ * @param {number} canvasWidth - Logical width of the canvas (960)
+ */
+function updatePlayer(canvasWidth) {
+    // Horizontal movement
+    if (keys.left && !keys.right) {
+        player.vx = -player.speed;
+    } else if (keys.right && !keys.left) {
+        player.vx = player.speed;
+    } else {
+        player.vx = 0;
+    }
+
+    player.x += player.vx;
+
+    // Keep player within left and right canvas boundaries
+    const halfW = player.width / 2;
+    if (player.x < halfW) player.x = halfW;
+    if (player.x > canvasWidth - halfW) player.x = canvasWidth - halfW;
+
+    // Jump (only when grounded)
+    if (keys.jump && player.isGrounded) {
+        player.vy = player.jumpStrength;
+        player.isGrounded = false;
+    }
+
+    // Apply gravity
+    player.vy += player.gravity;
+    player.y += player.vy;
+
+    // Ground detection
+    if (player.y >= GROUND_Y) {
+        player.y = GROUND_Y;
+        player.vy = 0;
+        player.isGrounded = true;
+    } else {
+        player.isGrounded = false;
+    }
+}
 
 /**
  * Draws the industrial adventurer character with a subtle idle animation.
@@ -25,7 +95,7 @@ function drawPlayer(ctx, time) {
 
     ctx.save();
 
-    // Subtle ground shadow on the platform
+    // Subtle ground shadow
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.beginPath();
     ctx.ellipse(baseX, baseY, 15, 4, 0, 0, Math.PI * 2);

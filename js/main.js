@@ -269,6 +269,9 @@ function drawFoundryEnvironment(time) {
 }
 
 function animate(time) {
+    if (isStarted) {
+        updatePlayer(WIDTH);
+    }
     drawFoundryEnvironment(time);
     requestAnimationFrame(animate);
 }
