@@ -221,6 +221,7 @@ function drawFoundryEnvironment(time) {
     drawFurnace(700, 240, 160, 266, time);
     updateAndDrawSmoke();
     drawPlatforms(ctx);
+    drawExitPortal(ctx, time);
     drawMetronome(ctx);
     drawPlayer(ctx, time);
     drawRhythmFeedback(ctx);
@@ -230,11 +231,12 @@ function drawFoundryEnvironment(time) {
 }
 
 function animate(time) {
-    if (isStarted && (typeof gameState === 'undefined' || !gameState.isPaused)) {
+    if (isStarted && (typeof gameState === 'undefined' || !gameState.isPaused) && (typeof isLevelComplete === 'undefined' || !isLevelComplete)) {
         updatePlayer(WIDTH);
         updateMetronome(time);
         updateRhythmFeedback();
         updateHazards(player);
+        if (typeof checkExitPortal === 'function') checkExitPortal(player);
     }
     drawFoundryEnvironment(time);
     requestAnimationFrame(animate);
@@ -245,7 +247,8 @@ function handleStartGame() {
     isStarted = true;
     titleScreen.classList.add('hidden');
     if (metronomeHud) metronomeHud.classList.remove('hidden');
-    if (typeof resetPlayer === 'function') resetPlayer({ x: 175, y: 390 });
+    if (typeof loadLevel === 'function') loadLevel(0);
+    if (typeof resetPlayer === 'function') resetPlayer({ x: 145, y: 390 });
     if (typeof resetRhythmStats === 'function') resetRhythmStats();
     if (typeof resetHUD === 'function') resetHUD();
     startBtn.blur();
@@ -254,7 +257,8 @@ function handleStartGame() {
 function handleRestartGame() {
     const gameOverEl = document.getElementById('game-over-screen');
     if (gameOverEl) gameOverEl.classList.add('hidden');
-    if (typeof resetPlayer === 'function') resetPlayer({ x: 175, y: 390 });
+    if (typeof loadLevel === 'function') loadLevel(0);
+    if (typeof resetPlayer === 'function') resetPlayer({ x: 145, y: 390 });
     if (typeof resetRhythmStats === 'function') resetRhythmStats();
     if (typeof resetHUD === 'function') resetHUD();
     const restartBtn = document.getElementById('restart-btn');
